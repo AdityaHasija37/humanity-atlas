@@ -1,29 +1,35 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Newsreader, JetBrains_Mono } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const newsreader = Newsreader({ variable: "--font-newsreader", subsets: ["latin"], style: ["normal", "italic"] });
-const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Humanity Atlas: How Much Earth Do We Need?",
-  description:
-    "An interactive thought experiment: how much land would it take to house, feed and sustain everyone on Earth? Transparent assumptions, FAO baselines, reproducible arithmetic.",
+  title: "Humanity Atlas",
+  description: "A land-use scenario planner. Change how we house, feed and protect 8.3 billion people and see how much of Earth's land it takes.",
   openGraph: {
-    title: "Humanity Atlas: How Much Earth Do We Need?",
-    description: "Housing, cities, food and forests: a scenario lab with documented assumptions.",
+    title: "Humanity Atlas",
+    description: "How much of Earth's land does humanity need? A scenario planner built on FAO land data.",
     type: "website",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f7f3ea",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f4f5f7" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e1015" },
+  ],
 };
+
+// Sets the theme before first paint so there is no flash. A saved choice wins over the OS setting.
+const themeScript = `try{var t=localStorage.getItem("ha.theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${newsreader.variable} ${mono.variable} antialiased`}>
+    <html lang="en" className={`${inter.variable} antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="min-h-screen">{children}</body>
     </html>
   );

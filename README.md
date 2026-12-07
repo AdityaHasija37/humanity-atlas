@@ -1,28 +1,25 @@
-# Humanity Atlas: How Much Earth Do We Need?
+# Humanity Atlas
 
-An interactive data story and scenario lab. It asks what it would take to house, feed and sustain everyone on Earth, and keeps three questions apart that usually get blurred together:
+A land-use scenario planner. Change how 8.3 billion people are housed, fed and how much forest is protected, and see how much of Earth's land it takes, which assumptions drive the answer, and why two scenarios differ.
 
-1. **Housing.** How much ground do the apartment buildings themselves cover?
-2. **The hidden city.** How much land does a working city need beyond homes?
-3. **The hidden planet.** How much land goes to cropland, pasture and the forest we choose to keep?
+Live: https://humanityatlas.vercel.app
 
-> Illustrative scenario, not a forecast. This is reproducible arithmetic on stated assumptions. It is not a relocation plan or a feasibility study.
+> A what-if model, not a forecast. It's reproducible arithmetic on stated assumptions and dated FAO data.
 
-## What's in it
+## How it's laid out
 
-| Area | What it does |
+One workspace. Assumptions sit on the left and stay put; the views change on the right.
+
+| View | What it answers |
 | --- | --- |
-| Narrative | Hero with nested to-scale area squares, then five scroll chapters (housing → city → planet → trade-offs → takeaway). Every number in it is computed live from the model. |
-| Presets | Six scenarios from the brief. Each card shows which inputs it changes. |
-| Controls | 14 sliders plus number inputs, clamped to the spec's safe ranges, and a data-bundle switch (mixed-year latest vs single-year FAO 2023). |
-| KPIs | Population, apartments, towers, footprint, urban region, food land, forest target, share of Earth's land. Each has a provenance popover. |
-| Land budget | Stacked bar at Earth's land scale next to an observed FAO reference bar, with a full breakdown table. Totals over Earth's land get an "exceeds terrestrial area" warning instead of clipping. |
-| Tower explainer | A schematic tower you can focus floor by floor. Fractional averages (3.5 apartments per floor) are drawn as alternating floors of 3 and 4. |
-| Sensitivity (added) | A tornado chart that sweeps each lever across its full range, showing which assumptions actually move total land. |
-| Compare | Pin A, then change anything. A side-by-side table plus **per-input attribution**: each changed input is moved alone from A to B, and any leftover is shown as an interaction effect. |
-| Perspective | An area-true spherical cap on an Equal Earth (equal-area) map. You can place it anywhere, highlight a comparator country, or switch to side-by-side squares. |
-| Sources | A drawer that separates observed, assumed and derived values, flags mixed vintages, and lists what is and isn't modeled. |
-| Share/export | Versioned URL state (presets push history; sliders replace it), copy link, CSV of every input and output, and a PNG scenario card. |
+| **Overview** | The headline share of Earth's land, a stacked land budget against Earth's land (with the baseline underneath once you change something), four KPI tiles, a line-by-line breakdown with the formula for each line, and a ranked chart of which assumptions move the total most. Click a lever and the panel jumps to that control. |
+| **Compare** | Pick up to four scenarios (presets, the current one, or ones you saved). Bars on one shared scale, a side-by-side table that greys out values matching the first column, and a waterfall that splits the difference between any two into the part each changed input explains, plus a combined effect for changes that only matter together. |
+| **Map** | Any area as a true spherical cap on an Equal Earth map, compared with the closest country or city, or as two squares to scale. |
+| **Method** | The approach, modelling decisions, every formula, each data point with its year, kind (observed, assumed, derived) and source, and what the model leaves out. |
+
+The "What explains it" takeaways on the Overview are generated from the model (`src/lib/insights.ts`), not written by hand, so they stay true as you change inputs.
+
+Other details: saved scenarios (stored in this browser), shareable URLs for every scenario and view, CSV and PNG export, light and dark themes, and a bottom-sheet assumptions panel on phones.
 
 ## Model
 
@@ -42,11 +39,11 @@ overlapKm2       = min(urbanKm2 × urbanForestShare, forestKm2)    // counted on
 totalKm2         = urban + cropland + pasture + forest − overlap
 ```
 
-Default (Family Tower World, latest bundle): 2,371,428,572 homes, 33,877,552 towers, 8,893 km² of footprint, 1,245,000 km² urban, **88,520,500 km² total (59.4% of land)**.
+Default (Baseline, latest bundle): 2,371,428,572 homes, 33,877,552 towers, 8,893 km² of footprint, 1,245,000 km² urban, **88,520,500 km² total (59.4% of land)**.
 
 **Audit note.** The spec's audit table lists 33,877,551 towers. Its own ceiling rule gives `ceil(2,371,428,572 / 70) = ceil(33,877,551.03) = 33,877,552`. The app follows the rule, and a unit test documents the difference.
 
-**Why sharing homes doesn't shrink the city.** With the 150 m²/person allowance, the city-wide allowance (1.245m km²) is far larger than the housing districts (35,571 km²), so it sets urban area. Switching to studios multiplies towers by 4 but leaves total land unchanged. The KPI popover and the compare panel explain this instead of forcing a difference.
+**Why sharing homes doesn't shrink the city.** With the 150 m²/person allowance, the city-wide allowance (1.245m km²) is far larger than the housing districts (35,571 km²), so it sets urban area. Switching to studios multiplies towers by 4 but leaves total land unchanged. The Overview says so in plain language, and the Compare waterfall shows household size contributing nothing.
 
 ## Data provenance
 
@@ -70,26 +67,27 @@ Earth's land (148.94m km²) is an approximate denominator. Unallocated land is n
 
 ## Design decisions
 
-- **Custom SVG/HTML charts instead of Recharts or Visx.** They give exact control over the honesty rules (no clipping past 100%, a dashed Earth-land marker, every chart paired with a table) and keep the bundle small.
-- **Palette.** Built area is blue/lavender, cropland amber, pasture rust, forest teal on warm ivory. It was checked with a CVD validator: worst adjacent-pair ΔE is 9.9 under deuteranopia. The two lighter fills fall below 3:1 contrast, so every chart has a legend, direct labels and an accessible table.
-- **Map.** Natural Earth 1:110m (`world-atlas`) is lazy-loaded when the card nears the viewport, then drawn with `d3-geo` on Equal Earth. The overlay is a true spherical cap, `θ = acos(1 − A / 2πR²)`, so its area is right anywhere on the globe. Flat-plane √(A/π) and √A are shown alongside.
-- **No live fetches.** The app is fully static (`○` prerendered) and works offline.
+- **A dashboard, not a scroll story.** The first version was a long narrative page. It read well once, but you couldn't work with it. This version puts the answer at the top and keeps every assumption one click away.
+- **Answer first, then the why.** The Overview reads top to bottom as: how much land, what explains it, what it's made of, what would change it.
+- **Colour is for data only.** The interface is neutral; the five land-use colours are the only colour on screen. They were checked with a colour-vision validator in both themes (worst adjacent pair ΔE 9.9 light, 12.3 dark, normal-vision ΔE ≥ 16). Two light fills fall below 3:1 contrast, so every chart has a legend with values and a table or text alternative.
+- **Neutral deltas.** Changes show direction and size without green/red, because using less land isn't automatically better.
+- **Custom SVG/HTML charts** for exact control: nothing clips past Earth's land, overshoot is marked with a dashed line, and the bundle stays small.
+- **Map.** Natural Earth 1:110m (`world-atlas`) is loaded on demand and drawn with `d3-geo` on Equal Earth. The overlay is a true spherical cap, `θ = acos(1 − A / 2πR²)`, so its area is right anywhere on the globe.
+- **Static.** No server or live fetches; the page is prerendered.
 
 ## Accessibility
 
-- Skip link and keyboard-reachable controls throughout. Bar segments and tower floors are focusable and announce their values.
-- Every chart has a table or text alternative, and `aria-live` regions report hover/focus details.
-- Popovers open on click or tap (no hover needed), and Escape closes them.
-- `prefers-reduced-motion` turns off reveals and count-ups.
-- On mobile, controls open in a bottom-sheet drawer that shows the live total.
+- Every control has a label, a number field and a slider with a spoken value. Help text appears when a control has focus.
+- Charts have text alternatives, legends with values, and tables. Tooltips add detail; they never carry information that isn't elsewhere.
+- Themes follow the OS setting until you pick one. `prefers-reduced-motion` turns off transitions.
 
 ## Run it
 
 ```bash
 npm install
 npm run dev          # http://localhost:3000
-npm test             # 32 Vitest unit tests (model, URL state, provenance, export)
-npm run test:e2e     # 5 Playwright smoke tests × desktop + mobile
+npm test             # Vitest unit tests (model, URL state, insights, saved scenarios, export)
+npm run test:e2e     # Playwright smoke tests on desktop and mobile
 npm run check        # typecheck + lint + unit tests + build
 ```
 
@@ -106,28 +104,30 @@ Or import the repo in Vercel. The framework preset is Next.js, and no environmen
 ## Structure
 
 ```
-src/data/baselines.ts      dated source constants, bundles, provenance
-src/data/presets.ts        six presets as overrides on the baseline
-src/data/comparators.ts    reference areas for scale
-src/lib/model.ts           pure calculator, segments, sensitivity, compare attribution, geometry, CSV
-src/lib/schema.ts          control specs, Zod validation, clamping, versioned URL encode/decode
-src/lib/format.ts          display-only formatting
-src/lib/export.ts          PNG scenario card + CSV download
-src/components/*           story, controls, KPIs, land budget, tower, sensitivity, map, compare, sources
-tests/model.test.ts        unit tests
-e2e/smoke.spec.ts          Playwright smoke tests
+src/data/baselines.ts           dated source constants, bundles, provenance
+src/data/presets.ts             six starting points as overrides on the baseline
+src/data/comparators.ts         reference areas for scale
+src/lib/model.ts                pure calculator, segments, sensitivity, compare attribution, geometry, CSV
+src/lib/insights.ts             generated takeaways
+src/lib/schema.ts               control specs, Zod validation, clamping, versioned URL encode/decode
+src/lib/saved.ts                saved scenarios (localStorage, validated on read)
+src/lib/format.ts               display-only formatting
+src/lib/export.ts               PNG summary + CSV download
+src/components/dashboard.tsx    state, URL sync, header, layout, mobile sheet
+src/components/assumptions-panel.tsx
+src/components/overview.tsx | compare-view.tsx | map-view.tsx | method-view.tsx
+tests/                          unit tests
+e2e/smoke.spec.ts               Playwright smoke tests
 ```
 
 ## Case study (short)
 
-**Problem.** "Could everyone fit in one city?" gets answered with one striking number that quietly mixes housing, cities and the land that feeds us.
+**Problem.** "Could everyone fit in one city?" usually gets one striking number that quietly mixes housing, cities and the land that feeds us.
 
-**Central product decision.** Keep exact residential geometry separate from uncertain system assumptions, and make each layer visible and adjustable on its own.
+**Decision.** Keep exact housing geometry separate from uncertain system assumptions, and make each one visible and adjustable on its own.
 
-**Insight the product surfaces.** Buildings take 8,893 km². Food and forest take about 87m km². The four-orders-of-magnitude gap *is* the story, and the sensitivity chart shows pasture demand outweighing every housing lever combined.
+**What it shows.** Towers for everyone cover about 8,900 km². Food and forest take about 87m km². Grazing demand moves the total more than every housing choice combined, and with today's city allowance, sharing homes doesn't shrink the city at all.
 
-**Validation.** The unit tests encode the spec's must-pass cases and the audit table. That surfaced the off-by-one in the spec's tower count.
+**Validation.** Unit tests encode the spec's must-pass cases and the audit table, which surfaced an off-by-one in the spec's tower count.
 
-**Next.** Add an independently sourced diet-to-land model rather than leaving pasture as a bare multiplier.
-
-Suggested résumé line: *Designed and shipped an interactive geospatial scenario dashboard modeling global housing, agriculture and forest land use; built transparent assumptions, A/B what-if attribution and reproducible, unit-tested calculations on FAO datasets.*
+**Next.** A sourced diet-to-land model, so pasture isn't just a multiplier.

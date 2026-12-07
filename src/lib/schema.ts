@@ -39,20 +39,20 @@ export interface ControlSpec {
 
 /** Safe ranges from the technical spec, §06. */
 export const CONTROLS: ControlSpec[] = [
-  { key: "population", label: "Population", short: "pop", min: 1e9, max: 12e9, step: 1e8, unit: "people", group: "housing", displayDivisor: 1e9, displayUnit: "billion", help: "Rounded scenario population. 8.3 billion is close to the UN estimate for the mid-2020s." },
-  { key: "peoplePerHome", label: "People per home", short: "pph", min: 1, max: 6, step: 0.5, unit: "people", group: "housing", help: "Average household size. 1 means everyone lives alone; 3.5 is a shared-family average." },
-  { key: "unitsPerFloor", label: "Apartments per floor", short: "upf", min: 1, max: 12, step: 0.5, unit: "homes", group: "housing", help: "Average across towers. Changes how many towers you need, but not total floor area." },
-  { key: "floors", label: "Floors per tower", short: "fl", min: 1, max: 100, step: 1, unit: "floors", group: "housing", integer: true, help: "Stacking more floors shrinks the building footprint proportionally." },
-  { key: "homeAreaM2", label: "Apartment size", short: "ha", min: 30, max: 150, step: 5, unit: "m²", group: "housing", help: "Usable floor area of one home. 60 m² is roughly a compact 1BHK." },
-  { key: "commonSpaceMultiplier", label: "Common-area multiplier", short: "cs", min: 1.1, max: 1.6, step: 0.05, unit: "×", group: "housing", help: "Corridors, lifts and stairwells as a multiple of apartment area." },
-  { key: "siteMultiplier", label: "Residential site multiplier", short: "sm", min: 2, max: 8, step: 0.5, unit: "×", group: "housing", help: "Grounds, setbacks and internal lanes as a multiple of the tower footprint." },
-  { key: "urbanM2PerPerson", label: "Urban land per resident", short: "u", min: 30, max: 500, step: 10, unit: "m²", group: "city", help: "Land for the whole city: transport, hospitals, offices, factories, schools, power, water, parks. Acts as a minimum, not an add-on." },
-  { key: "urbanForestShare", label: "Urban forest share", short: "uf", min: 0, max: 0.3, step: 0.01, unit: "share", group: "city", help: "Share of urban land that also counts as forest. Counted once." },
-  { key: "croplandDemandFactor", label: "Cropland demand", short: "cd", min: 0.5, max: 1.5, step: 0.05, unit: "×", group: "land", help: "Hypothetical multiplier on today's crop demand. Not a diet model." },
+  { key: "population", label: "Population", short: "pop", min: 1e9, max: 12e9, step: 1e8, unit: "people", group: "housing", displayDivisor: 1e9, displayUnit: "billion", help: "8.3 billion is close to the UN estimate for the mid-2020s." },
+  { key: "peoplePerHome", label: "People per home", short: "pph", min: 1, max: 6, step: 0.5, unit: "people", group: "housing", help: "Average household size. 1 means everyone lives alone." },
+  { key: "unitsPerFloor", label: "Homes per floor", short: "upf", min: 1, max: 12, step: 0.5, unit: "homes", group: "housing", help: "Average across towers. Changes the tower count, not the floor area." },
+  { key: "floors", label: "Floors per tower", short: "fl", min: 1, max: 100, step: 1, unit: "floors", group: "housing", integer: true, help: "More floors means a smaller footprint for the same floor area." },
+  { key: "homeAreaM2", label: "Home size", short: "ha", min: 30, max: 150, step: 5, unit: "m²", group: "housing", help: "Usable floor area of one home. 60 m² is a compact two-room flat." },
+  { key: "commonSpaceMultiplier", label: "Shared space", short: "cs", min: 1.1, max: 1.6, step: 0.05, unit: "×", group: "housing", help: "Corridors, lifts and stairs, as a multiple of home size." },
+  { key: "siteMultiplier", label: "Site around each tower", short: "sm", min: 2, max: 8, step: 0.5, unit: "×", group: "housing", help: "Grounds, setbacks and lanes, as a multiple of the tower footprint." },
+  { key: "urbanM2PerPerson", label: "City land per person", short: "u", min: 30, max: 500, step: 10, unit: "m²", group: "city", help: "Everything a city needs besides homes: roads, transit, hospitals, schools, work, utilities and parks. Acts as a minimum for city size." },
+  { key: "urbanForestShare", label: "Tree cover inside cities", short: "uf", min: 0, max: 0.3, step: 0.01, unit: "share", group: "city", help: "Share of city land that also counts as forest. Counted once, not twice." },
+  { key: "croplandDemandFactor", label: "Crop demand", short: "cd", min: 0.5, max: 1.5, step: 0.05, unit: "×", group: "land", help: "Multiplier on today's crop demand. 1× is today." },
   { key: "cropYieldFactor", label: "Crop yield", short: "cy", min: 0.7, max: 2, step: 0.05, unit: "×", group: "land", help: "Output per hectare relative to today. Higher yield needs less land." },
-  { key: "pastureDemandFactor", label: "Pasture demand", short: "pd", min: 0, max: 1.5, step: 0.05, unit: "×", group: "land", help: "Hypothetical multiplier on grazing demand. 0.5 halves pasture; it is not a forecast of any diet." },
+  { key: "pastureDemandFactor", label: "Grazing demand", short: "pd", min: 0, max: 1.5, step: 0.05, unit: "×", group: "land", help: "Multiplier on today's grazing land demand. 0.5× halves it. Not a diet forecast." },
   { key: "pastureProductivityFactor", label: "Pasture productivity", short: "pp", min: 0.7, max: 2, step: 0.05, unit: "×", group: "land", help: "Output per hectare of grazing land relative to today." },
-  { key: "forestTargetFactor", label: "Forest preservation target", short: "ft", min: 0.5, max: 1.5, step: 0.05, unit: "×", group: "land", help: "Forest area to keep, relative to the FAO baseline. A policy choice, not a biological requirement." },
+  { key: "forestTargetFactor", label: "Forest to protect", short: "ft", min: 0.5, max: 1.5, step: 0.05, unit: "×", group: "land", help: "Forest area to keep, relative to today. A policy choice." },
 ];
 
 export const CONTROL_BY_KEY = Object.fromEntries(CONTROLS.map((c) => [c.key, c])) as Record<NumericKey, ControlSpec>;

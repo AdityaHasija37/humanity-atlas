@@ -3,7 +3,7 @@ import { DEFAULT_INPUTS, type NumericKey, type ScenarioInputs } from "@/lib/sche
 export interface Preset {
   id: string;
   name: string;
-  question: string;
+  tag: string;
   description: string;
   /** Only the values that differ from the Family Tower baseline. */
   overrides: Partial<Record<NumericKey, number>>;
@@ -13,44 +13,44 @@ export interface Preset {
 export const PRESETS: Preset[] = [
   {
     id: "family-tower",
-    name: "Family Tower World",
-    question: "What if homes are shared?",
-    description: "Baseline: 3.5 people per home, 20-storey towers, today's land-use reference.",
+    name: "Baseline",
+    tag: "Shared homes",
+    description: "3.5 people per home in 20-floor towers, with today's farm and forest land.",
     overrides: {},
   },
   {
     id: "private-studio",
-    name: "Private Studio Planet",
-    question: "What does everyone living alone cost?",
-    description: "One apartment for every person, 3 apartments per floor.",
+    name: "Everyone lives alone",
+    tag: "Housing",
+    description: "One home per person, 3 homes per floor.",
     overrides: { peoplePerHome: 1, unitsPerFloor: 3 },
   },
   {
     id: "vertical-megacity",
-    name: "Vertical Megacity",
-    question: "How far does stacking take us?",
-    description: "50-storey towers and a tighter 60 m² urban allowance per person.",
+    name: "Dense megacities",
+    tag: "Cities",
+    description: "50-floor towers and 60 m² of city land per person.",
     overrides: { floors: 50, urbanM2PerPerson: 60 },
   },
   {
     id: "garden-city",
-    name: "Garden City Network",
-    question: "What does spacious infrastructure change?",
-    description: "10-storey towers spread across cities with 250 m² per person.",
+    name: "Spacious garden cities",
+    tag: "Cities",
+    description: "10-floor towers and 250 m² of city land per person.",
     overrides: { floors: 10, urbanM2PerPerson: 250 },
   },
   {
     id: "lower-pasture",
-    name: "Lower Pasture Demand",
-    question: "Where would a diet shift matter most?",
-    description: "Family Tower with hypothetically 50% lower grazing demand. Not a diet forecast.",
+    name: "Half the grazing land",
+    tag: "Food",
+    description: "Grazing demand cut by 50%. A what-if, not a diet forecast.",
     overrides: { pastureDemandFactor: 0.5 },
   },
   {
     id: "forest-recovery",
-    name: "Forest Recovery",
-    question: "What does restoration trade off?",
-    description: "Keep or restore 20% more forest area than the FAO reference.",
+    name: "Restore more forest",
+    tag: "Forest",
+    description: "Protect 20% more forest than today.",
     overrides: { forestTargetFactor: 1.2 },
   },
 ];

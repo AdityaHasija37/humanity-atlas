@@ -1,171 +1,156 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { Info, X } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import type { SegmentId } from "@/lib/model";
-
-export const SEGMENT_COLOR: Record<SegmentId | "free", string> = {
-  residential: "var(--c-residential)",
-  urbanOther: "var(--c-urban)",
-  cropland: "var(--c-crop)",
-  pasture: "var(--c-pasture)",
-  forest: "var(--c-forest)",
-  free: "var(--c-free)",
-};
 
 export function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(" ");
 }
 
-/** Fades content in once it scrolls into view. Respects reduced motion via CSS. */
-export function Reveal({ children, className, delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          setVisible(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.15 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  return (
-    <div ref={ref} className={cx("reveal", visible && "is-visible", className)} style={{ transitionDelay: `${delay}ms` }}>
-      {children}
-    </div>
-  );
-}
+export const SEGMENTS: Record<SegmentId, { label: string; color: string }> = {
+  residential: { label: "Homes", color: "var(--c-residential)" },
+  urbanOther: { label: "Rest of city", color: "var(--c-urban)" },
+  cropland: { label: "Cropland", color: "var(--c-crop)" },
+  pasture: { label: "Pasture", color: "var(--c-pasture)" },
+  forest: { label: "Forest", color: "var(--c-forest)" },
+};
 
-/** Reports whether an element is in view (for scroll-driven story stages). */
-export function useInView<T extends Element>(threshold = 0.5) {
-  const ref = useRef<T>(null);
-  const [inView, setInView] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [threshold]);
-  return [ref, inView] as const;
-}
-
-/** Click/tap-to-open provenance popover. Works without hover. */
-export function InfoTip({ label, children, align = "left" }: { label: string; children: ReactNode; align?: "left" | "right" }) {
-  const [open, setOpen] = useState(false);
-  const id = useId();
-  const wrap = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const onDoc = (e: MouseEvent) => {
-      if (wrap.current && !wrap.current.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("mousedown", onDoc);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDoc);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
+export function Card({
+  title,
+  subtitle,
+  action,
+  children,
+  className,
+  bodyClassName,
+  id,
+}: {
+  title?: ReactNode;
+  subtitle?: ReactNode;
+  action?: ReactNode;
+  children: ReactNode;
+  className?: string;
+  bodyClassName?: string;
+  id?: string;
+}) {
   return (
-    <span ref={wrap} className="relative inline-flex align-middle">
-      <button
-        type="button"
-        aria-label={`About: ${label}`}
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={() => setOpen((o) => !o)}
-        className="inline-flex h-6 w-6 items-center justify-center rounded-full text-ink-3 hover:bg-rule hover:text-ink"
-      >
-        <Info size={14} aria-hidden />
-      </button>
-      {open && (
-        <span
-          id={id}
-          role="note"
-          className={cx(
-            "absolute top-7 z-40 w-72 max-w-[80vw] rounded-lg border border-rule-strong bg-paper p-3 text-left text-xs leading-relaxed font-normal text-ink-2 normal-case tracking-normal shadow-lg",
-            align === "right" ? "right-0" : "left-0",
-          )}
-        >
-          <span className="mb-1 flex items-start justify-between gap-2">
-            <span className="font-semibold text-ink">{label}</span>
-            <button type="button" aria-label="Close" onClick={() => setOpen(false)} className="text-ink-3 hover:text-ink">
-              <X size={14} aria-hidden />
-            </button>
-          </span>
-          <span className="block">{children}</span>
-        </span>
+    <section id={id} aria-label={typeof title === "string" ? title : undefined} className={cx("rounded-xl border border-line bg-surface shadow-card", className)}>
+      {(title || action) && (
+        <header className="flex items-start justify-between gap-3 px-5 pt-4">
+          <div className="min-w-0">
+            {title && <h2 className="text-sm font-semibold text-fg">{title}</h2>}
+            {subtitle && <p className="mt-0.5 text-xs text-fg-3">{subtitle}</p>}
+          </div>
+          {action}
+        </header>
       )}
-    </span>
-  );
-}
-
-export function KindBadge({ kind }: { kind: "observation" | "assumption" | "derived" }) {
-  const styles = {
-    observation: "bg-forest/10 text-[#0d5c4d] border-forest/30",
-    assumption: "bg-crop/10 text-[#7a4a05] border-crop/30",
-    derived: "bg-residential/10 text-[#1d4a8f] border-residential/30",
-  }[kind];
-  const text = { observation: "Observed", assumption: "Assumption", derived: "Derived" }[kind];
-  return <span className={cx("inline-block rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider", styles)}>{text}</span>;
-}
-
-export function Eyebrow({ children }: { children: ReactNode }) {
-  return <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-ink-3">{children}</p>;
-}
-
-export function Card({ children, className, ...rest }: { children: ReactNode; className?: string } & React.HTMLAttributes<HTMLElement>) {
-  return (
-    <section className={cx("rounded-2xl border border-rule bg-paper p-5 sm:p-6", className)} {...rest}>
-      {children}
+      <div className={cx("px-5 pb-5", title || action ? "pt-4" : "pt-5", bodyClassName)}>{children}</div>
     </section>
   );
 }
 
-export function IllustrativeLabel({ className }: { className?: string }) {
+export function Swatch({ color, className }: { color: string; className?: string }) {
+  return <span aria-hidden className={cx("inline-block h-2.5 w-2.5 shrink-0 rounded-[3px]", className)} style={{ background: color }} />;
+}
+
+export function Segmented<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
+  size = "sm",
+}: {
+  value: T;
+  options: { value: T; label: ReactNode }[];
+  onChange: (v: T) => void;
+  label: string;
+  size?: "xs" | "sm";
+}) {
   return (
-    <span className={cx("inline-flex items-center gap-1.5 rounded-full border border-rule-strong bg-ivory px-2.5 py-1 text-[11px] font-medium text-ink-2", className)}>
-      <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-crop" />
-      Illustrative scenario, not a forecast
+    <div role="radiogroup" aria-label={label} className="inline-flex rounded-lg border border-line bg-surface-2 p-0.5">
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          role="radio"
+          aria-checked={value === o.value}
+          onClick={() => onChange(o.value)}
+          className={cx(
+            "rounded-md font-medium transition-colors",
+            size === "xs" ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-1 text-xs",
+            value === o.value ? "bg-surface text-fg shadow-card" : "text-fg-3 hover:text-fg",
+          )}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Neutral change indicator: direction and size, no good/bad colour judgement. */
+export function Delta({ value, format, className }: { value: number; format: (n: number) => string; className?: string }) {
+  if (Math.abs(value) < 1e-9) return <span className={cx("text-xs text-fg-3", className)}>no change</span>;
+  return (
+    <span className={cx("tnum inline-flex items-center gap-0.5 text-xs font-medium text-fg-2", className)}>
+      <span aria-hidden>{value > 0 ? "▲" : "▼"}</span>
+      <span className="sr-only">{value > 0 ? "up" : "down"}</span>
+      {format(Math.abs(value))}
     </span>
   );
 }
 
-export function Swatch({ color }: { color: string }) {
-  return <span aria-hidden className="inline-block h-3 w-3 shrink-0 rounded-[3px]" style={{ background: color }} />;
+/** Hover tooltip anchored to a relative container. Flips to stay inside it. */
+export function useTip() {
+  // A callback ref held in state, so handlers can read the container without touching refs during render.
+  const [el, ref] = useState<HTMLDivElement | null>(null);
+  const [tip, setTip] = useState<{ x: number; y: number; flip: boolean; content: ReactNode } | null>(null);
+  const on = (content: ReactNode) => ({
+    onMouseMove: (e: React.MouseEvent) => {
+      if (!el) return;
+      const b = el.getBoundingClientRect();
+      const x = e.clientX - b.left;
+      setTip({ x, y: e.clientY - b.top, flip: x > b.width - 220, content });
+    },
+    onMouseLeave: () => setTip(null),
+  });
+  const node = tip ? (
+    <div
+      role="tooltip"
+      className="pointer-events-none absolute z-30 w-max max-w-[240px] rounded-lg border border-line bg-surface px-3 py-2 text-xs leading-relaxed text-fg-2 shadow-lg"
+      style={{ left: tip.x, top: tip.y, transform: `translate(${tip.flip ? "calc(-100% - 12px)" : "12px"}, calc(-100% - 8px))` }}
+    >
+      {tip.content}
+    </div>
+  ) : null;
+  return [ref, on, node] as const;
 }
 
-/** Counts up to `value` once visible. Reduced-motion users get the final number. */
-export function useCountUp(value: number, run: boolean, ms = 1400) {
-  const [v, setV] = useState(0);
-  const done = useRef(false);
-  useEffect(() => {
-    if (!run) return;
-    if (done.current || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-      setV(value);
-      done.current = true;
-      return;
-    }
-    let raf = 0;
-    const t0 = performance.now();
-    const step = (t: number) => {
-      const p = Math.min(1, (t - t0) / ms);
-      const eased = 1 - Math.pow(1 - p, 3);
-      setV(value * eased);
-      if (p < 1) raf = requestAnimationFrame(step);
-      else done.current = true;
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [value, run, ms]);
-  return v;
+export function TipRow({ color, label, value }: { color?: string; label: ReactNode; value: ReactNode }) {
+  return (
+    <span className="flex items-center gap-2">
+      {color && <Swatch color={color} />}
+      <span>{label}</span>
+      <span className="tnum ml-auto pl-3 font-medium text-fg">{value}</span>
+    </span>
+  );
 }
+
+export function IconButton({ label, children, onClick, className }: { label: string; children: ReactNode; onClick?: () => void; className?: string }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      className={cx("inline-flex h-8 w-8 items-center justify-center rounded-lg text-fg-2 transition-colors hover:bg-surface-2 hover:text-fg", className)}
+    >
+      {children}
+    </button>
+  );
+}
+
+export const btn = {
+  base: "inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors disabled:opacity-40",
+  primary: "bg-fg text-surface hover:opacity-90",
+  ghost: "border border-line bg-surface text-fg hover:bg-surface-2",
+};
