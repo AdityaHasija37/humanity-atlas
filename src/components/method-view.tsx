@@ -59,8 +59,8 @@ export function MethodView({ bundle }: { bundle: BundleId }) {
   const b = BUNDLES[bundle];
   const data: Datum[] = [b.agricultureKm2, b.croplandKm2, b.pastureKm2, b.forestKm2, EARTH_LAND, ASSUMPTIONS[0]];
   return (
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-      <div className="grid content-start gap-4">
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      <div className="grid min-w-0 grid-cols-1 content-start gap-4">
         <Card title="Approach">
           <ol className="space-y-4">
             {STEPS.map((s, i) => (
@@ -96,7 +96,7 @@ export function MethodView({ bundle }: { bundle: BundleId }) {
         </Card>
       </div>
 
-      <div className="grid content-start gap-4">
+      <div className="grid min-w-0 grid-cols-1 content-start gap-4">
         <Card title="Formulas" bodyClassName="px-0 pb-2">
           <table className="w-full text-[13px]">
             <tbody>

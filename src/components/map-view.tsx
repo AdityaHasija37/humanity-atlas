@@ -78,7 +78,7 @@ export function MapView({ r }: { r: ScenarioResult }) {
   const capSurfaceKm = capDeg === null ? null : (capDeg * Math.PI * EARTH_RADIUS_KM) / 180;
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <Card
         title={
           <>

@@ -28,10 +28,10 @@ export function Overview({
   onFocusControl: (k: NumericKey) => void;
 }) {
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <Headline r={r} base={base} changed={changed} notes={notes} />
       <Kpis r={r} base={base} />
-      <div className="grid gap-4 xl:grid-cols-[1.15fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <Breakdown r={r} />
         <Levers r={r} sens={sens} onFocusControl={onFocusControl} />
       </div>

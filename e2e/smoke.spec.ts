@@ -75,3 +75,12 @@ test("method and map views render", async ({ page }) => {
   await page.goto("/?v=1&t=map");
   await expect(page.getByText(/Total land is 88\.5m km²/)).toBeVisible();
 });
+
+test("no view scrolls sideways", async ({ page }) => {
+  for (const t of ["overview", "compare", "map", "method"]) {
+    await page.goto(`/?v=1&t=${t}`);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const [scroll, inner] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
+    expect(scroll, `${t} overflows`).toBeLessThanOrEqual(inner);
+  }
+});

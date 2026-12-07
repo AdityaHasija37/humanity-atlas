@@ -47,7 +47,7 @@ export function CompareView({
     setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length >= MAX ? p : [...p, id]));
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
       <Card title="Scenarios" subtitle={`Pick up to ${MAX} to compare.`} className="self-start" bodyClassName="px-2 pb-3">
         <ul className="space-y-0.5">
           {pool.map((e) => {
@@ -85,7 +85,7 @@ export function CompareView({
         {saved.length === 0 && <p className="px-2 pt-2 text-[11px] leading-relaxed text-fg-3">Save your own scenarios with the bookmark button in the assumptions panel.</p>}
       </Card>
 
-      <div className="grid min-w-0 gap-4">
+      <div className="grid min-w-0 grid-cols-1 gap-4">
         {results.length === 0 ? (
           <Card>
             <p className="text-sm text-fg-3">Pick at least one scenario.</p>
@@ -243,7 +243,7 @@ function WhyDifferent({ results }: { results: { e: Entry; r: ScenarioResult }[] 
       title="Why two scenarios differ"
       subtitle="Each assumption that differs is switched on by itself, so you can see what it adds or removes. Unchanged ones are left out."
       action={
-        <div className="flex items-center gap-1.5 text-xs">
+        <div className="flex w-full items-center gap-1.5 text-xs sm:w-auto">
           <PickOne value={a.e.id} results={results} onChange={setA} label="From" />
           <span className="text-fg-3">→</span>
           <PickOne value={b.e.id} results={results.filter((x) => x.e.id !== a.e.id)} onChange={setB} label="To" />
@@ -313,7 +313,7 @@ function Row({ label, detail, value, strong, muted, children }: { label: string;
 
 function PickOne({ value, results, onChange, label }: { value: string; results: { e: Entry }[]; onChange: (id: string) => void; label: string }) {
   return (
-    <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className="h-7 max-w-[9rem] rounded-md border border-line bg-surface px-1.5 text-xs text-fg">
+    <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className="h-7 min-w-0 flex-1 rounded-md sm:max-w-[9rem] sm:flex-none border border-line bg-surface px-1.5 text-xs text-fg">
       {results.map(({ e }) => (
         <option key={e.id} value={e.id}>
           {e.name}
