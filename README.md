@@ -2,13 +2,15 @@
 
 A land-use scenario planner. Change how 8.3 billion people are housed, fed and how much forest is protected, and see how much of Earth's land it takes, which assumptions drive the answer, and why two scenarios differ.
 
-Live: https://humanityatlas.vercel.app
+Live: https://humanityatlas.vercel.app (dashboard: https://humanityatlas.vercel.app/dashboard)
 
 > A what-if model, not a forecast. It's reproducible arithmetic on stated assumptions and dated FAO data.
 
 ## How it's laid out
 
-One workspace. Assumptions sit on the left and stay put; the views change on the right.
+**Landing page (`/`).** Explains the project before you're dropped into a dashboard. It covers the question, the short answer (homes, then cities, then food and forest, with squares drawn to scale), an annotated screenshot of the dashboard, five starting questions that each open a preset, how the numbers are built, and links to the dashboard. Every number on it is computed by the same model, at build time.
+
+**Dashboard (`/dashboard`).** One workspace. Assumptions sit on the left and stay put; the views change on the right. Links shared before the landing page existed (`/?v=1&…`) redirect here with their query intact.
 
 | View | What it answers |
 | --- | --- |
@@ -68,6 +70,7 @@ Earth's land (148.94m km²) is an approximate denominator. Unallocated land is n
 ## Design decisions
 
 - **A dashboard, not a scroll story.** The first version was a long narrative page. It read well once, but you couldn't work with it. This version puts the answer at the top and keeps every assumption one click away.
+- **Context before controls.** Opening straight onto 14 sliders was confusing, so a short landing page explains the question and the dashboard first, and offers starting questions instead of a blank slate.
 - **Answer first, then the why.** The Overview reads top to bottom as: how much land, what explains it, what it's made of, what would change it.
 - **Colour is for data only.** The interface is neutral; the five land-use colours are the only colour on screen. They were checked with a colour-vision validator in both themes (worst adjacent pair ΔE 9.9 light, 12.3 dark, normal-vision ΔE ≥ 16). Two light fills fall below 3:1 contrast, so every chart has a legend with values and a table or text alternative.
 - **Neutral deltas.** Changes show direction and size without green/red, because using less land isn't automatically better.
@@ -85,7 +88,7 @@ Earth's land (148.94m km²) is an approximate denominator. Unallocated land is n
 
 ```bash
 npm install
-npm run dev          # http://localhost:3000
+npm run dev          # http://localhost:3000 (landing) and /dashboard
 npm test             # Vitest unit tests (model, URL state, insights, saved scenarios, export)
 npm run test:e2e     # Playwright smoke tests on desktop and mobile
 npm run check        # typecheck + lint + unit tests + build
@@ -113,7 +116,12 @@ src/lib/schema.ts               control specs, Zod validation, clamping, version
 src/lib/saved.ts                saved scenarios (localStorage, validated on read)
 src/lib/format.ts               display-only formatting
 src/lib/export.ts               PNG summary + CSV download
+src/app/page.tsx                landing page route
+src/app/dashboard/page.tsx      dashboard route
+src/components/landing.tsx      landing page (server component)
 src/components/dashboard.tsx    state, URL sync, header, layout, mobile sheet
+src/components/theme.tsx        light/dark toggle
+src/components/tokens.ts        shared class names and land-use colours
 src/components/assumptions-panel.tsx
 src/components/overview.tsx | compare-view.tsx | map-view.tsx | method-view.tsx
 tests/                          unit tests

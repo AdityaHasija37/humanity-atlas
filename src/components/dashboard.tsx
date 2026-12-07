@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CodeXml, Download, Link2, Moon, SlidersHorizontal, Sun, X } from "lucide-react";
 import type { BundleId } from "@/data/baselines";
 import { matchPreset, presetById, presetInputs } from "@/data/presets";
@@ -17,6 +17,7 @@ import { CompareView } from "./compare-view";
 import { MapView } from "./map-view";
 import { MethodView } from "./method-view";
 import { IconButton, btn, cx } from "./ui";
+import { useTheme } from "./theme";
 
 const TABS = [
   { id: "overview", label: "Overview" },
@@ -47,28 +48,6 @@ function readUrl() {
   const inputs = decodeInputs(p, preset ? presetInputs(preset) : DEFAULT_INPUTS);
   const t = p.get("t");
   return { inputs, tab: isTab(t) ? t : ("overview" as TabId) };
-}
-
-/* Theme lives on <html data-theme>, set before paint by the layout script. */
-const themeListeners = new Set<() => void>();
-function useTheme() {
-  const theme = useSyncExternalStore(
-    (cb) => {
-      themeListeners.add(cb);
-      return () => themeListeners.delete(cb);
-    },
-    () => (document.documentElement.dataset.theme === "dark" ? "dark" : "light"),
-    () => "light",
-  );
-  const toggle = () => {
-    const next = theme === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    try {
-      localStorage.setItem("ha.theme", next);
-    } catch {}
-    themeListeners.forEach((l) => l());
-  };
-  return [theme, toggle] as const;
 }
 
 export function Dashboard() {
@@ -212,6 +191,9 @@ export function Dashboard() {
             <Tabs tab={tab} onTab={goTab} />
           </nav>
           <div className="ml-auto flex items-center gap-1.5">
+            <Link href="/" className="hidden rounded-md px-2.5 py-1.5 text-sm font-medium text-fg-3 hover:text-fg lg:inline">
+              About
+            </Link>
             <button type="button" onClick={copyLink} className={cx(btn.base, btn.ghost)}>
               <Link2 size={14} aria-hidden /> <span className="hidden sm:inline">Share</span>
               <span className="sr-only sm:hidden">Copy share link</span>
