@@ -1,10 +1,35 @@
 # Humanity Atlas
 
-A land-use scenario planner. Change how 8.3 billion people are housed, fed and how much forest is protected, and see how much of Earth's land it takes, which assumptions drive the answer, and why two scenarios differ.
+**How much of Earth's land does humanity need?** A land-use scenario dashboard. Choose how 8.3 billion people are housed and fed and how much forest is kept, and see the share of Earth's land it takes, which assumptions drive it, and why two scenarios differ.
 
-Live: https://humanityatlas.vercel.app (dashboard: https://humanityatlas.vercel.app/dashboard)
+**Live:** https://humanityatlas.vercel.app · **Dashboard:** https://humanityatlas.vercel.app/dashboard · **Case study:** [docs/product/CASE-STUDY.md](docs/product/CASE-STUDY.md)
 
 > A what-if model, not a forecast. It's reproducible arithmetic on stated assumptions and dated FAO data.
+
+![Landing page](docs/screenshots/landing.jpg)
+
+| The short answer | The dashboard |
+| --- | --- |
+| ![Homes, cities and food and forest drawn as squares to scale](docs/screenshots/short-answer.jpg) | ![Dashboard overview](docs/screenshots/dashboard.jpg) |
+| **Compare explains the gap** | **Dark theme** |
+| ![Compare view](docs/screenshots/compare.jpg) | ![Dashboard in dark theme](docs/screenshots/dashboard-dark.jpg) |
+
+## The answer, in short
+
+At baseline (20-floor towers, 3.5 people per home, today's farmland and forest) it takes **59.4% of Earth's land**:
+- Everyone's homes cover only 8,893 km².
+- Cities need 140 times that.
+- Food and forest are 99% of the total.
+
+Grazing demand is the biggest lever, able to move the total by 45m km² on its own.
+
+## Quick tour
+
+- [Start on the landing page](https://humanityatlas.vercel.app). It explains the question and offers five starting questions.
+- [Halve the grazing land](https://humanityatlas.vercel.app/dashboard?v=1&preset=lower-pasture). The total drops 10 points.
+- [Everyone lives alone](https://humanityatlas.vercel.app/dashboard?v=1&preset=private-studio). It takes 4× the towers, but the total land doesn't change.
+- [Compare scenarios](https://humanityatlas.vercel.app/dashboard?v=1&t=compare) to see each change's contribution.
+- [Read the method](https://humanityatlas.vercel.app/dashboard?v=1&t=method) for every formula and source.
 
 ## How it's laid out
 
@@ -22,6 +47,14 @@ Live: https://humanityatlas.vercel.app (dashboard: https://humanityatlas.vercel.
 The "What explains it" takeaways on the Overview are generated from the model (`src/lib/insights.ts`), not written by hand, so they stay true as you change inputs.
 
 Other details: saved scenarios (stored in this browser), shareable URLs for every scenario and view, CSV and PNG export, light and dark themes, and a bottom-sheet assumptions panel on phones.
+
+## How it evolved
+
+1. **v1, a scroll story.** It read well once, but it was cluttered and hard to work with.
+2. **v2, a dashboard.** One workspace with the answer first, assumptions always in reach, and colour used only for data.
+3. **v3, a landing page.** It gives context before controls, because opening straight onto 14 sliders confused new visitors.
+
+The [case study](docs/product/CASE-STUDY.md) covers the reasoning behind each step.
 
 ## Model
 
@@ -76,7 +109,7 @@ Earth's land (148.94m km²) is an approximate denominator. Unallocated land is n
 - **Neutral deltas.** Changes show direction and size without green/red, because using less land isn't automatically better.
 - **Custom SVG/HTML charts** for exact control: nothing clips past Earth's land, overshoot is marked with a dashed line, and the bundle stays small.
 - **Map.** Natural Earth 1:110m (`world-atlas`) is loaded on demand and drawn with `d3-geo` on Equal Earth. The overlay is a true spherical cap, `θ = acos(1 − A / 2πR²)`, so its area is right anywhere on the globe.
-- **Static.** No server or live fetches; the page is prerendered.
+- **Static.** No server or live fetches. Both pages are prerendered, and the landing page computes its numbers at build time.
 
 ## Accessibility
 
@@ -89,8 +122,8 @@ Earth's land (148.94m km²) is an approximate denominator. Unallocated land is n
 ```bash
 npm install
 npm run dev          # http://localhost:3000 (landing) and /dashboard
-npm test             # Vitest unit tests (model, URL state, insights, saved scenarios, export)
-npm run test:e2e     # Playwright smoke tests on desktop and mobile
+npm test             # 39 Vitest unit tests (model, URL state, insights, saved scenarios, export)
+npm run test:e2e     # 20 Playwright tests, desktop and mobile
 npm run check        # typecheck + lint + unit tests + build
 ```
 
@@ -125,17 +158,11 @@ src/components/tokens.ts        shared class names and land-use colours
 src/components/assumptions-panel.tsx
 src/components/overview.tsx | compare-view.tsx | map-view.tsx | method-view.tsx
 tests/                          unit tests
+docs/product/CASE-STUDY.md      product case study
+docs/screenshots/               README and case-study images
 e2e/smoke.spec.ts               Playwright smoke tests
 ```
 
-## Case study (short)
+## Case study
 
-**Problem.** "Could everyone fit in one city?" usually gets one striking number that quietly mixes housing, cities and the land that feeds us.
-
-**Decision.** Keep exact housing geometry separate from uncertain system assumptions, and make each one visible and adjustable on its own.
-
-**What it shows.** Towers for everyone cover about 8,900 km². Food and forest take about 87m km². Grazing demand moves the total more than every housing choice combined, and with today's city allowance, sharing homes doesn't shrink the city at all.
-
-**Validation.** Unit tests encode the spec's must-pass cases and the audit table, which surfaced an off-by-one in the spec's tower count.
-
-**Next.** A sourced diet-to-land model, so pasture isn't just a multiplier.
+The full write-up covers the problem, the model, what the data shows, how the product evolved, the design decisions, validation and what's next. It's in [docs/product/CASE-STUDY.md](docs/product/CASE-STUDY.md).
